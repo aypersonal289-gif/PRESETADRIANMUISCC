@@ -1,0 +1,18 @@
+name: Compilar VST3 Windows
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: .\build\Release\ADMTests.exe
+      - run: choco install innosetup -y --no-progress
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" Installer\installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PRESET-ADRIANMUISC-Windows
+          path: |
+            Installer/Output/*.exe
+            build/ADM_artefacts/Release/VST3/
